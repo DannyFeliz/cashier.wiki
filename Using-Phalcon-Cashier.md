@@ -50,6 +50,8 @@ class User extends Authenticatable
     use Billable;
 }
 
+```
+
 ## Provider Keys
 
 Add some parameter in config.php such as like below:
@@ -60,4 +62,49 @@ Add some parameter in config.php such as like below:
         'secretKey' => null,
         'publishKey' => null
      ]
+```
+
+## Subscription
+
+### Create a subscription
+
+To create a subscription, first retrieve an instance of your billable model, which typically will be an instance of App\User. Once you have retrieved the model instance, you may use the newSubscription method to create the model's subscription:
+
+```
+$user = User::findFirst();
+
+$user->newSubscription('main', 'monthly')->create($creditCardToken);
+
+```
+
+The first argument passed to the newSubscription method should be the name of the subscription. If your application only offers a single subscription, you might call this main or primary. The second argument is the specific Stripe  plan the user is subscribing to. This value should correspond to the plan's identifier in Stripe.
+
+The create method will automatically create the subscription, as well as update your database with the customer ID and other relevant billing information.You can also take a look example real:
+
+```
+        
+    public function subscriptionAction()
+    {
+       $user = Users::findFirst();
+       $user->newSubscription('main', 'monthly-10-1')->create($this->getTestToken());
+    }
+    protected function getTestToken()
+    {
+        return \Stripe\Token::create([
+            'card' => [
+                'number' => '4242424242424242',
+                'exp_month' => 5,
+                'exp_year' => 2020,
+                'cvc' => '123',
+            ],
+        ], ['api_key' => 'sk_test_xxxxxxxxx'])->id;
+    }
+```
+### Additional User Details
+If you would like to specify additional customer details, you may do so by passing them as the second argument to the create method:
+
+```
+$user->newSubscription('main', 'monthly')->create($creditCardToken, [
+    'email' => $email,
+]);
 ```
