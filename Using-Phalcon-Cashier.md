@@ -12,7 +12,7 @@ composer require duythien/cashier
 
 After that you need created table and some fields in your database
 
-```
+```sql
 CREATE TABLE `subscriptions` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
@@ -29,7 +29,7 @@ ALTER TABLE `subscriptions`
   ADD PRIMARY KEY (`id`);
 
 ALTER TABLE `subscriptions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
 
 
 ALTER TABLE `users` ADD `stripe_id` VARCHAR(200) NULL;
@@ -42,7 +42,7 @@ ALTER TABLE `users` ADD `trial_ends_at` timestamp NULL DEFAULT NULL;
 
 Next, add the Billable trait to your model definition:
 
-```
+```php
 use Phalcon\Cashier\Billable;
 
 class User extends Authenticatable
@@ -56,12 +56,12 @@ class User extends Authenticatable
 
 Add some parameter in config.php such as like below:
 
-```
+```php
 'stripe' => [
         'model' => 'App\Models\Users',
         'secretKey' => null,
         'publishKey' => null
-     ]
+]
 ```
 
 ## Subscription
@@ -70,7 +70,7 @@ Add some parameter in config.php such as like below:
 
 To create a subscription, first retrieve an instance of your billable model, which typically will be an instance of App\User. Once you have retrieved the model instance, you may use the newSubscription method to create the model's subscription:
 
-```
+```php
 $user = User::findFirst();
 
 $user->newSubscription('main', 'monthly')->create($creditCardToken);
@@ -81,7 +81,7 @@ The first argument passed to the newSubscription method should be the name of th
 
 The create method will automatically create the subscription, as well as update your database with the customer ID and other relevant billing information.You can also take a look example real:
 
-```
+```php
         
     public function subscriptionAction()
     {
@@ -103,7 +103,7 @@ The create method will automatically create the subscription, as well as update 
 ### Additional User Details
 If you would like to specify additional customer details, you may do so by passing them as the second argument to the create method:
 
-```
+```php
 $user->newSubscription('main', 'monthly')->create($creditCardToken, [
     'email' => $email,
 ]);
